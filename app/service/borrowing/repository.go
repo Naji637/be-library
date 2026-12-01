@@ -49,9 +49,9 @@ func (r *repository) CreateBorrowing(borrowings []*model.Borrowing) error {
 
 func (r *repository) GetBorrowedBooksByMembershipNumber(membershipNumber string) (ResponseGetMemberBorrowingBooks, error) {
 	var borrowedBooks ResponseGetMemberBorrowingBooks
-	err := r.db.Preload("Borrowing", func(db *gorm.DB) *gorm.DB {
+	err := r.db.Preload("Borrowing", "return_date is null", func(db *gorm.DB) *gorm.DB {
 		return db.Joins("BookHub.Book").Joins("Condition")
-	}).Where("membership_number=?", membershipNumber).Find(&borrowedBooks).Error
+	}).Where("membership_number=? ", membershipNumber).Find(&borrowedBooks).Error
 	return borrowedBooks, err
 }
 
@@ -86,9 +86,8 @@ func (r *repository) GetBookHubIdsByMemberId(memberId string) ([]model.Borrowing
 func (r *repository) JoinBookToBookHub(barcode string) (*ResponseJoinBookHubToBook, error) {
 	var book *ResponseJoinBookHubToBook
 	err := r.db.Debug().Table("book_hubs").
-		Select("book_hubs.id,books.title,conditions.condition").
+		Select("book_hubs.id,books.title,book_hubs.condition_id").
 		Joins("join books on books.id = book_hubs.book_id").
-		Joins("join conditions on conditions.id = book_hubs.condition_id").
 		Where("book_hubs.barcode =?", barcode).Scan(&book).Error
 	return book, err
 }

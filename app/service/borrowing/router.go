@@ -4,6 +4,7 @@ import (
 	"be-library/app/service/book"
 	"be-library/app/service/book_hub"
 	"be-library/app/service/member"
+	"log"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -54,6 +55,7 @@ func Router(g *gin.RouterGroup, db *gorm.DB) {
 	})
 	route.PUT("", func(c *gin.Context) {
 		var request RequestReturnBorrowing
+		log.Println(request)
 		if err := c.ShouldBindJSON(&request); err != nil {
 			c.JSON(400, gin.H{"message": err.Error()})
 			return
@@ -71,7 +73,6 @@ func Router(g *gin.RouterGroup, db *gorm.DB) {
 
 	})
 	route.GET("/search", func(c *gin.Context) {
-
 		barcode := c.Query("barcode")
 		book, err := service_.GetBookByBarcode(barcode)
 		if err != nil {

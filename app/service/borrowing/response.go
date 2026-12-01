@@ -58,6 +58,7 @@ func (ResponseGetMemberBorrowingBooks) TableName() string {
 type ResponseBorrowingBooks struct {
 	ID                string                       `json:"id"`
 	MemberId          string                       `json:"-"`
+	ReturnDate        string                       `json:"return_date"`
 	BookHubId         string                       `json:"-"`
 	BorrowConditionId string                       `json:"-"`
 	BorrowDate        time.Time                    `json:"borrow_date"`
@@ -104,9 +105,9 @@ type BookHubForBorrowing struct {
 	IsBorrowed  bool
 }
 type ResponseJoinBookHubToBook struct {
-	Id        string `json:"id"`
-	Title     string `json:"title"`
-	Condition string `json:"condition"`
+	Id          string `json:"id"`
+	Title       string `json:"title"`
+	ConditionId string `json:"condition_id"`
 }
 
 func (ResponseJoinBookHubToBook) TableName() string {
