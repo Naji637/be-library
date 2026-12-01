@@ -16,6 +16,7 @@ type Service interface {
 	ReturnBorrowing(borrowingReturn RequestReturnBorrowing) ([]string, error)
 	// GetAllBorrowing() []ResponseBorrowing
 	GetBorrowingsByMembershipNumber(membershipNumber string) (ResponseGetMemberBorrowingBooks, error)
+	GetBookByBarcode(barcode string) (*ResponseJoinBookHubToBook, error)
 }
 
 type service_ struct {
@@ -147,6 +148,9 @@ func (s *service_) ReturnBorrowing(borrowingReturn RequestReturnBorrowing) ([]st
 		return nil
 	})
 
+}
+func (s *service_) GetBookByBarcode(barcode string) (*ResponseJoinBookHubToBook, error) {
+	return s.repository.JoinBookToBookHub(barcode)
 }
 
 // 	returnBookHubs, err := validateReturnBookHubBorrowing(borrowingReturn)

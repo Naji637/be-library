@@ -70,4 +70,14 @@ func Router(g *gin.RouterGroup, db *gorm.DB) {
 		})
 
 	})
+	route.GET("/search", func(c *gin.Context) {
+
+		barcode := c.Query("barcode")
+		book, err := service_.GetBookByBarcode(barcode)
+		if err != nil {
+			c.JSON(500, gin.H{"error": "ups"})
+			return
+		}
+		c.JSON(200, book)
+	})
 }

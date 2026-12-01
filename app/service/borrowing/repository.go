@@ -17,6 +17,7 @@ type Repository interface {
 	ReturnBorrowing(bookHubId string, borrowingReturn *model.Borrowing) error
 	TransactionReturnBookHub(fn func(repo Repository, repoBookHub book_hub.Repository) error) error
 	GetBookHubIdsByMemberId(memberId string) ([]model.Borrowing, error)
+	JoinBookToBookHub(barcode string) (*ResponseJoinBookHubToBook, error)
 	// GetAllBorrowing() []ResponseBorrowing
 }
 
@@ -81,6 +82,15 @@ func (r *repository) GetBookHubIdsByMemberId(memberId string) ([]model.Borrowing
 	var borrowing []model.Borrowing
 	err := r.db.Where("member_id=? and return_date is null", memberId).Find(&borrowing).Error
 	return borrowing, err
+}
+func (r *repository) JoinBookToBookHub(barcode string) (*ResponseJoinBookHubToBook, error) {
+	var book *ResponseJoinBookHubToBook
+	err := r.db.Debug().Table("book_hubs").
+		Select("book_hubs.id,books.title,conditions.condition").
+		Joins("join books on books.id = book_hubs.book_id").
+		Joins("join conditions on conditions.id = book_hubs.condition_id").
+		Where("book_hubs.barcode =?", barcode).Scan(&book).Error
+	return book, err
 }
 
 // func (r *repository) GetAllBorrowing() []ResponseBorrowing {

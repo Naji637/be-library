@@ -103,3 +103,12 @@ type BookHubForBorrowing struct {
 	ConditionId string
 	IsBorrowed  bool
 }
+type ResponseJoinBookHubToBook struct {
+	Id        string `json:"id"`
+	Title     string `json:"title"`
+	Condition string `json:"condition"`
+}
+
+func (ResponseJoinBookHubToBook) TableName() string {
+	return "book_hubs"
+}
