@@ -1,6 +1,7 @@
 package helper
 
 import "github.com/gin-gonic/gin"
+
 type TypeOfMessage struct {
 	Create gin.H
 	Update gin.H
