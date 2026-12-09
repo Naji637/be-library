@@ -41,7 +41,6 @@ func (r *repository) UpdateBook(book *model.Book, id string) error {
 }
 
 func (r *repository) DeleteBook(id string) error {
-
 	return r.db.Where("id=?", id).Delete(&model.Book{}).Error
 }
 func (r *repository) UpdateStock(bookId string, stock int) error {
