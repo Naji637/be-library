@@ -34,6 +34,7 @@ func init() {
 		model.Membership{},
 		model.Barcode{},
 		model.MemberClassificationHub{},
+		model.Session{},
 	)
 
 	if err != nil {
