@@ -13,6 +13,8 @@ type Repository interface {
 	DeleteOfficer(id string) error
 	UpdatePassword(id, newPass string) error
 	GetOfficerById(id string) model.Officer
+	GetOfficerByUsername(username string) (model.Officer, error)
+	GetMeById(id string) ResponseOfficer
 }
 
 type repository struct {
@@ -45,6 +47,16 @@ func (r *repository) UpdatePassword(id, newPass string) error {
 }
 func (r *repository) GetOfficerById(id string) model.Officer {
 	var officer model.Officer
+	r.db.Where("id=?", id).Find(&officer)
+	return officer
+}
+func (r *repository) GetOfficerByUsername(username string) (model.Officer, error) {
+	var officer model.Officer
+	err := r.db.Where("username=?", username).Find(&officer).Error
+	return officer, err
+}
+func (r *repository) GetMeById(id string) ResponseOfficer {
+	var officer ResponseOfficer
 	r.db.Where("id=?", id).Find(&officer)
 	return officer
 }

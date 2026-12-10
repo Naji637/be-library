@@ -67,3 +67,11 @@ func FindSession(db *gorm.DB, token string) (model.Session, error) {
 	}
 	return session, nil
 }
+
+func DeleteSession(db *gorm.DB, token string) error {
+	return db.Unscoped().Where("token_hash=?", hashSessionToken(token)).Delete(&model.Session{}).Error
+}
+
+func DeleteExpiredSession(db *gorm.DB) error {
+	return db.Unscoped().Where("expired_at<=?", time.Now().UTC()).Delete(&model.Session{}).Error
+}

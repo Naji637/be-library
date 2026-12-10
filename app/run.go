@@ -2,6 +2,8 @@ package app
 
 import (
 	"be-library/app/db"
+	"be-library/app/helper"
+	"be-library/app/service/auth"
 	"be-library/app/service/book"
 	"be-library/app/service/borrowing"
 	"be-library/app/service/category"
@@ -30,20 +32,21 @@ func Run() {
 	config.AllowCredentials = false
 	router.Use(cors.New(config))
 	api := router.Group("/api")
-
-
-
-	category.Router(api, db_)
-	book.Router(api, db_)
-	condition.Router(api, db_)
-	member.Router(api, db_)
-	shelf.Router(api, db_)
-	officer.Router(api, db_)
-	borrowing.Router(api, db_)
-	member_classification.Router(api, db_)
-	fine.Router(api, db_)
+	protected := api.Group("")
+	protected.Use(helper.AuthMiddleware(db_))
+	category.Router(protected, db_)
+	book.Router(protected, db_)
+	condition.Router(protected, db_)
+	member.Router(protected, db_)
+	shelf.Router(protected, db_)
+	officer.Router(protected, db_)
+	borrowing.Router(protected, db_)
+	member_classification.Router(protected, db_)
+	fine.Router(protected, db_)
+	auth.Router(api, db_)
+	auth.ProtectedRouter(protected, db_)
 	//import your service in here...
-port := "8080"
+	port := "8080"
 	if os.Getenv("PORT") != "" {
 		port = os.Getenv("PORT")
 	}

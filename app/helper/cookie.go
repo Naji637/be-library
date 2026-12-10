@@ -20,15 +20,15 @@ func sameSite() http.SameSite {
 	return http.SameSiteLaxMode
 }
 
-func cookieDomain() string {
-	return os.Getenv("COOKIE_DOMAIN")
-}
+// func cookieDomain() string {
+// 	return os.Getenv("COOKIE_DOMAIN")
+// }
 
 //belum dijelasin cookie/middleware/session
 
 func SetSessionCookie(c *gin.Context, token string) {
 	c.SetSameSite(sameSite())
-	c.SetCookie(CookieName, token, SessionMaxAge(), "/", cookieDomain(), cookieSecure(), true)
+	c.SetCookie(CookieName, token, SessionMaxAge(), "/", "", cookieSecure(), true)
 }
 
 func SessionToken(c *gin.Context) string {
@@ -41,5 +41,5 @@ func SessionToken(c *gin.Context) string {
 
 func ClearSessionCookie(c *gin.Context) {
 	c.SetSameSite(sameSite())
-	c.SetCookie(CookieName, "", -1, "/", cookieDomain(), cookieSecure(), true)
+	c.SetCookie(CookieName, "", -1, "/", "", cookieSecure(), true)
 }
