@@ -15,21 +15,29 @@ import (
 	"be-library/app/service/shelf"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 )
+
+func allowedOrigins() []string {
+	if v := os.Getenv("FRONT_END_ORIGIN"); v != "" {
+		return strings.Split(v, ",")
+	}
+	return []string{}
+}
 
 func Run() {
 	db_ := db.Connection()
 	router := gin.Default()
 	router.SetTrustedProxies(nil)
 	config := cors.DefaultConfig()
-	config.AllowOrigins = []string{"*"}
+	config.AllowOrigins = allowedOrigins()
 	config.AllowMethods = []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"}
 	config.AllowHeaders = []string{"Authorization", "Content-Type"}
 	config.ExposeHeaders = []string{"Content-Length"}
-	config.AllowCredentials = false
+	config.AllowCredentials = true
 	router.Use(cors.New(config))
 	api := router.Group("/api")
 	protected := api.Group("")
