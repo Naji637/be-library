@@ -12,8 +12,8 @@ import (
 )
 
 type Service interface {
-	CreateBorrowing(borrowing RequestBorrowing) error
-	ReturnBorrowing(borrowingReturn RequestReturnBorrowing) ([]string, error)
+	CreateBorrowing(borrowing RequestBorrowing, borrowOfficerId string) error
+	ReturnBorrowing(borrowingReturn RequestReturnBorrowing, returnOfficerId string) ([]string, error)
 	// GetAllBorrowing() []ResponseBorrowing
 	GetBorrowingsByMembershipNumber(membershipNumber string) (ResponseGetMemberBorrowingBooks, error)
 	GetBookByBarcode(barcode string) (*ResponseJoinBookHubToBook, error)
@@ -29,7 +29,7 @@ type service_ struct {
 func NewService(repository Repository, memberRepo member.Repository, bookHubRepo book_hub.Repository, bookRepo book.Repository) *service_ {
 	return &service_{repository, memberRepo, bookHubRepo, bookRepo}
 }
-func (s *service_) CreateBorrowing(borrowing RequestBorrowing) error {
+func (s *service_) CreateBorrowing(borrowing RequestBorrowing, borrowOfficerId string) error {
 	bookHubIds, err := uniqueBookHubId(borrowing.Books)
 	if err != nil {
 		return err
@@ -90,6 +90,7 @@ func (s *service_) CreateBorrowing(borrowing RequestBorrowing) error {
 				MemberID:          borrowing.MemberId,
 				BookHubID:         bookHub.ID,
 				BorrowDate:        timeNow,
+				BorrowOfficerId:   &borrowOfficerId,
 				BorrowConditionId: bookHub.ConditionId,
 				Status:            StatusBorrowed,
 			})
@@ -108,12 +109,12 @@ func (s *service_) GetBorrowingsByMembershipNumber(membershipNumber string) (Res
 	return s.repository.GetBorrowedBooksByMembershipNumber(membershipNumber)
 }
 
-func (s *service_) ReturnBorrowing(borrowingReturn RequestReturnBorrowing) ([]string, error) {
+func (s *service_) ReturnBorrowing(borrowingReturn RequestReturnBorrowing, returnOfficerId string) ([]string, error) {
 	activeBookIdsByMember, err := s.repository.GetBookHubIdsByMemberId(borrowingReturn.MemberId)
 	if err != nil {
 		return nil, err
 	}
-
+	log.Println("aaaaaaaa", activeBookIdsByMember)
 	existingBooks := make(map[string]struct{}, len(activeBookIdsByMember))
 	for _, activeBook := range activeBookIdsByMember {
 		existingBooks[activeBook.BookHubID] = struct{}{}
@@ -121,15 +122,13 @@ func (s *service_) ReturnBorrowing(borrowingReturn RequestReturnBorrowing) ([]st
 	message := []string{}
 	return message, s.repository.TransactionReturnBookHub(func(repo Repository, repoBookHub book_hub.Repository) error {
 		timeNow := time.Now()
-		log.Println(existingBooks)
 		for _, requestBorrowing := range borrowingReturn.ReturnBookHubs {
 			_, found := existingBooks[requestBorrowing.BookHubId]
-			log.Println(found)
-			log.Println("booookkkhubbb", requestBorrowing.BookHubId)
 			if found {
 				err := repo.ReturnBorrowing(requestBorrowing.BookHubId, &model.Borrowing{
 					ReturnDate:        &timeNow,
 					ReturnConditionId: &requestBorrowing.ReturnConditionId,
+					ReturnOfficerId:   &returnOfficerId,
 					Status:            StatusReturned,
 				})
 				if err != nil {
@@ -140,10 +139,8 @@ func (s *service_) ReturnBorrowing(borrowingReturn RequestReturnBorrowing) ([]st
 					return err
 				}
 			} else {
-				log.Println("apapap")
 				message = append(message, fmt.Sprintf("%v tidak dipinjam", requestBorrowing.BookHubId))
 			}
-
 		}
 		return nil
 	})

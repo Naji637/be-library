@@ -29,7 +29,8 @@ func Router(g *gin.RouterGroup, db *gorm.DB) {
 			c.JSON(400, gin.H{"error": err.Error()})
 			return
 		}
-		err := service_.CreateBorrowing(request)
+		officerId, _ := c.Get("officer_id")
+		err := service_.CreateBorrowing(request, officerId.(string))
 		// fmt.Println(err)
 		if err != nil {
 			// fmt.Println(err)
@@ -60,8 +61,8 @@ func Router(g *gin.RouterGroup, db *gorm.DB) {
 			c.JSON(400, gin.H{"message": err.Error()})
 			return
 		}
-
-		message, err := service_.ReturnBorrowing(request)
+		officerId, _ := c.Get("officer_id")
+		message, err := service_.ReturnBorrowing(request, officerId.(string))
 		if err != nil {
 			c.JSON(500, gin.H{"message": "ups"})
 			return

@@ -54,7 +54,7 @@ func Run() {
 	auth.Router(api, db_)
 	auth.ProtectedRouter(protected, db_)
 	//import your service in here...
-	port := "8080"
+port := "8080"
 	if os.Getenv("PORT") != "" {
 		port = os.Getenv("PORT")
 	}
